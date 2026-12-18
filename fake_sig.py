@@ -34,5 +34,15 @@ def generate_artificial_ssvep(class_freqs=(9, 11, 13), n_harmonics=2, noise_std=
 
     return (*noisy_signals, *clean_signals, *snrs)
 
+def segment_data(X, sfreq, segment_length):
+    """Split continuous channel data into non-overlapping trial-length epochs."""
+    n_samples_segment = int(round(sfreq * segment_length))
+    if n_samples_segment < 1:
+        raise ValueError("segment_length must be positive")
 
+    n_segments = X.shape[1] // n_samples_segment
+    return np.stack([
+        X[:, index * n_samples_segment:(index + 1) * n_samples_segment]
+        for index in range(n_segments)
+    ])
 

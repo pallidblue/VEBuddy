@@ -9,7 +9,8 @@ def extract_cca_features(X, sfreq, class_freqs, n_harmonics):
     if n_harmonics < 1:
         raise ValueError("n_harmonics must be positive")
 
-    cca = CCA(n_components=min(3, n_channels, 2 * n_harmonics))
+    #cca = CCA(n_components=min(3, n_channels, 2 * n_harmonics))
+    cca = CCA(n_components=1)
     features = np.zeros((n_segments, len(class_freqs)))
     time = np.arange(n_times) / sfreq
 
@@ -31,15 +32,3 @@ def extract_cca_features(X, sfreq, class_freqs, n_harmonics):
 
     return features 
 
-
-def segment_data(X, sfreq, segment_length):
-    """Split continuous channel data into non-overlapping trial-length epochs."""
-    n_samples_segment = int(round(sfreq * segment_length))
-    if n_samples_segment < 1:
-        raise ValueError("segment_length must be positive")
-
-    n_segments = X.shape[1] // n_samples_segment
-    return np.stack([
-        X[:, index * n_samples_segment:(index + 1) * n_samples_segment]
-        for index in range(n_segments)
-    ])
